@@ -1,0 +1,7 @@
+# backend/requirements.txt
+Django>=5.0
+djangorestframework>=3.15
+opencv-python>=4.9
+tensorflow>=2.15  # or use torch>=2.2 if you prefer PyTorch (then adjust code)
+numpy
+Pillow

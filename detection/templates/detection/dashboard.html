@@ -1,0 +1,24 @@
+<!-- templates/detection/dashboard.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Events Dashboard</title>
+  <style>table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px}</style>
+</head>
+<body>
+  <h2>Latest Events</h2>
+  <table>
+    <tr><th>Time</th><th>Label</th><th>Conf</th><th>Allowed</th><th>Image</th></tr>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.created_at }}</td>
+        <td>{{ e.label }}</td>
+        <td>{{ e.confidence|floatformat:2 }}</td>
+        <td>{{ e.allowed }}</td>
+        <td>{% if e.image_path %}<img src="/media/{{ e.image_path }}" width="120">{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

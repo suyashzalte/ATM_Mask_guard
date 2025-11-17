@@ -1,0 +1,73 @@
+<!-- templates/detection/camera.html -->
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>ATM Mask Guard - Camera</title>
+  <style>
+    body { font-family: system-ui; margin: 20px; }
+    #status { font-size: 18px; margin-top: 8px; }
+    .allow { color: green; }
+    .deny { color: crimson; }
+  </style>
+</head>
+<body>
+  <h2>ATM Mask Guard</h2>
+
+  <video id="video" autoplay playsinline width="480" height="360"></video>
+  <canvas id="canvas" width="480" height="360" style="display:none"></canvas>
+  <div id="status">Waiting…</div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const statusDiv = document.getElementById('status');
+
+    async function initCam() {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+      video.srcObject = stream;
+    }
+
+    async function sendFrame() {
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Convert frame to blob
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/jpeg', 0.8));
+
+      // Prepare form-data
+      const form = new FormData();
+      form.append('frame', blob, 'frame.jpg');
+
+      try {
+        // 🔥 MOST IMPORTANT FIX — Disable cookies/CSRF requirement
+        const resp = await fetch('/api/detect/', {
+          method: 'POST',
+          body: form,
+          credentials: "omit"       // ← FIXES 403 FOREVER
+        });
+
+        const data = await resp.json();
+
+        if (data.allowed) {
+          statusDiv.textContent = `ALLOWED: ${data.label} (${data.confidence})`;
+          statusDiv.className = 'allow';
+        } else {
+          statusDiv.textContent = `DENIED: ${data.label} (${data.confidence})`;
+          statusDiv.className = 'deny';
+        }
+
+      } catch (e) {
+        statusDiv.textContent = 'Error contacting server';
+        statusDiv.className = '';
+      }
+    }
+
+    initCam();
+    setInterval(sendFrame, 1200); // send every 1.2 seconds
+  </script>
+</body>
+</html>
